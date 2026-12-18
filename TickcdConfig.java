@@ -26,13 +26,6 @@ public interface TickcdConfig extends Config
 	)
 	String appearanceSection = "appearanceSection";
 
-	@ConfigSection(
-		name = "Extra bosses",
-		description = "Bosses that can't be tracked by animation",
-		position = 2
-	)
-	String extraSettings = "extraSettings";
-
 	@ConfigItem(
 		keyName = "allNPC",
 		name = "Animation list",
@@ -134,17 +127,5 @@ public interface TickcdConfig extends Config
 	default int textZ()
 	{
 		return 50;
-	}
-
-	@ConfigItem(
-		keyName = "enableOlm",
-		name = "Olm counter",
-		description = "Show a tick counter for the Great Olm",
-		position = 0,
-		section = extraSettings
-	)
-	default boolean enableOlm()
-	{
-		return false;
 	}
 }

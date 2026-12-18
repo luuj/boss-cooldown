@@ -18,7 +18,6 @@ import net.runelite.api.NPC;
 import net.runelite.api.events.AnimationChanged;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
-import net.runelite.api.events.NpcChanged;
 import net.runelite.api.events.NpcDespawned;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -58,9 +57,7 @@ public class TickcdPlugin extends Plugin {
     // and only animations that appear in the config pay for a name lookup.
     private final Map<Integer, List<AnimationRule>> animationRules = new HashMap<>();
 
-    // Created in startUp(), after injection; events are only delivered while the plugin is running.
-    // (Inferno blobs and bats moved to [J] Inferno.)
-    private OlmTracker olm;
+    // (Inferno blobs and bats moved to [J] Inferno, the Olm counter to [J] Chambers of Xeric.)
 
     @Provides
     TickcdConfig getConfig(ConfigManager configManager) {
@@ -69,7 +66,6 @@ public class TickcdPlugin extends Plugin {
 
     @Override
     protected void startUp() {
-        olm = new OlmTracker(config, npcInfos);
         reset();
         rebuildAnimationRules();
         overlayManager.add(overlay);
@@ -83,7 +79,6 @@ public class TickcdPlugin extends Plugin {
 
     private void reset() {
         npcInfos.clear();
-        olm.reset();
     }
 
     @Subscribe
@@ -96,7 +91,7 @@ public class TickcdPlugin extends Plugin {
     @Subscribe
     public void onGameStateChanged(GameStateChanged event) {
         // LOADING fires on every scene reload (including inside instances), which used to wipe
-        // live counters and the Olm phase mid-fight. Despawns already clean up NPCs that leave.
+        // live counters mid-fight. Despawns already clean up NPCs that leave.
         GameState state = event.getGameState();
         if (state == GameState.LOGIN_SCREEN || state == GameState.HOPPING || state == GameState.CONNECTION_LOST) {
             reset();
@@ -113,9 +108,6 @@ public class TickcdPlugin extends Plugin {
         while (iterator.hasNext()) {
             NpcInfo curr = iterator.next();
             if (curr.ticks <= 0 || curr.currNPC.isDead()) {
-                if (olm.restartIfOlm(curr)) {
-                    continue;
-                }
                 iterator.remove();
             }
         }
@@ -218,12 +210,6 @@ public class TickcdPlugin extends Plugin {
     public void onNpcDespawned(final NpcDespawned event) {
         final NPC npc = event.getNpc();
         npcInfos.remove(npc);
-        olm.onNpcDespawned(npc);
-    }
-
-    @Subscribe
-    public void onNpcChanged(final NpcChanged event) {
-        olm.onNpcChanged(event.getNpc());
     }
 
     private static class AnimationRule {
